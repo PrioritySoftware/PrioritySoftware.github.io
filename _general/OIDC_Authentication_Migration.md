@@ -71,7 +71,10 @@ Contact Partner Enablement with the following information:
 5. Brief description of your integration
 
 **For Regular Customers:**
-An addon for Priority ERP will be available in the future to streamline the registration process. Please check back for updates or contact your Priority account representative for more information.
+
+Starting with version 26.0, a registration form is available at **System Management > System Maintenance > Users > Manage IDs Externally > External Applications**.
+
+Users of previous versions (24.1-25.1) can contact Priority Software to receive an addon that adds this form. 
 
 ### Step 3: Receive Your Credentials
 
