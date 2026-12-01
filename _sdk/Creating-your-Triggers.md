@@ -452,6 +452,8 @@ Data privileges (see [Custom Columns: Data Authorization](Form-Columns#custom-co
 
 <span class="version-highlight">26.0</span>
 
+**Note:** In versions 26.0 and 26.1, this functionality requires updating to the latest BIN.
+
 By default, all data privilege conditions that apply to a form are combined with AND, so a record is displayed only if the user is permitted to access it according to *every* condition. When a form joins the same table several times, or joins several tables that each have data privileges, you may want a record to be displayed if *any one* of the conditions is met instead.
 
 To do so, define the `:$.DATAPRIVOR.T` variable in a PRE-FORM trigger, specifying the table (and join ID, if relevant) it applies to, and assign it the value 1:
