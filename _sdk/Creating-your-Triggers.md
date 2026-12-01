@@ -413,8 +413,22 @@ example:
 -   to generate a warning or error message concerning retrieved data
 -   to retrieve and display all records when the user opens the form: `:KEYSTROKES = '*{Exit}';`
 -   to refresh all retrieved records in a form following an Action: `:ACTIVATEQUERY = 1;`
--   to deactivate data privileges in a form: `:$.NOCLMNPRIV.T = 1;`
--   to deactivate data privileges for a specific table in a form: in a
+-   to control how data privileges are applied in a form (see [Data Privileges in PRE-FORM Triggers](#data-privileges-in-pre-form-triggers))
+
+**Tip:** To activate a PRE-FORM trigger after every query, include the
+line 
+```sql
+:PREFORMQUERY = 1;
+```
+
+#### Data Privileges in PRE-FORM Triggers
+
+Data privileges (see [Custom Columns: Data Authorization](Form-Columns#custom-columns-data-authorization)) restrict the records a user can see in a form. A form's PRE-FORM trigger can control how these restrictions are applied.
+
+**Deactivating data privileges**
+
+-   To deactivate data privileges in a form, define `:$.NOCLMNPRIV.T = 1;`
+-   To deactivate data privileges for a specific table in a form: in a
     new PRE-FORM trigger for the form in question, define the
     `:$.NOTBLPRIV.T` variable with the name of the desired table; if the
     table you want to exclude has a join ID, this should also be
@@ -434,24 +448,9 @@ example:
 > :$.NOTBLPRIV.T = 'AGENTS.5'
 > ```
 
-
-**Tip:** To activate a PRE-FORM trigger after every query, include the
-line 
-```sql
-:PREFORMQUERY = 1;
-```
-
-#### Data Privileges in PRE-FORM Triggers
+**Combining conditions with OR**
 
 <span class="version-highlight">26.0</span>
-
-Data privileges (see [Custom Columns: Data Authorization](Form-Columns#custom-columns-data-authorization)) restrict the records a user can see in a form. A form's PRE-FORM trigger can control how these restrictions are applied:
-
--   `:$.NOCLMNPRIV.T = 1;` deactivates data privileges for the entire form.
--   `:$.NOTBLPRIV.T` excludes a specific table from data privileges (see the example above).
--   `:$.DATAPRIVOR.T` changes the way a table's data privilege conditions are combined, as described below.
-
-**Combining conditions with OR**
 
 By default, all data privilege conditions that apply to a form are combined with AND, so a record is displayed only if the user is permitted to access it according to *every* condition. When a form joins the same table several times, or joins several tables that each have data privileges, you may want a record to be displayed if *any one* of the conditions is met instead.
 
@@ -462,7 +461,7 @@ To do so, define the `:$.DATAPRIVOR.T` variable in a PRE-FORM trigger, specifyin
 ```
 
 -   `<TABLE>` is the name of the table, as it appears in the form's query.
--   `<join ID>` is the number at the end of the table's alias in the form's query. For example, the alias **ORDERS1** has a join ID of 1. A table that has no alias has a join ID of 0, and the join ID is omitted. Only a single digit is supported.
+-   `<join ID>` is the number at the end of the table's alias in the form's query. For example, the alias **ORDERS1** has a join ID of 1. A table that has no alias has a join ID of 0, and the join ID is omitted. Join IDs are always a single digit.
 
 > **Example 1:** To combine the data privilege conditions of the **WAREHOUSES** table with OR in a form where it appears without an alias:
 >
