@@ -441,6 +441,54 @@ line
 :PREFORMQUERY = 1;
 ```
 
+#### Data Privileges in PRE-FORM Triggers
+
+<span class="version-highlight">26.0</span>
+
+Data privileges (see [Custom Columns: Data Authorization](Form-Columns#custom-columns-data-authorization)) restrict the records a user can see in a form. A form's PRE-FORM trigger can control how these restrictions are applied:
+
+-   `:$.NOCLMNPRIV.T = 1;` deactivates data privileges for the entire form.
+-   `:$.NOTBLPRIV.T` excludes a specific table from data privileges (see the example above).
+-   `:$.DATAPRIVOR.T` changes the way a table's data privilege conditions are combined, as described below.
+
+**Combining conditions with OR**
+
+By default, all data privilege conditions that apply to a form are combined with AND, so a record is displayed only if the user is permitted to access it according to *every* condition. When a form joins the same table several times, or joins several tables that each have data privileges, you may want a record to be displayed if *any one* of the conditions is met instead.
+
+To do so, define the `:$.DATAPRIVOR.T` variable in a PRE-FORM trigger, specifying the table (and join ID, if relevant) it applies to, and assign it the value 1:
+
+```sql
+:$.DATAPRIVOR.T.<TABLE>[.<join ID>] = 1;
+```
+
+-   `<TABLE>` is the name of the table, as it appears in the form's query.
+-   `<join ID>` is the number at the end of the table's alias in the form's query. For example, the alias **ORDERS1** has a join ID of 1. A table that has no alias has a join ID of 0, and the join ID is omitted. Only a single digit is supported.
+
+> **Example 1:** To combine the data privilege conditions of the **WAREHOUSES** table with OR in a form where it appears without an alias:
+>
+> ```sql
+> :$.DATAPRIVOR.T.WAREHOUSES = 1;
+> ```
+>
+> **Example 2:** In a form where **WAREHOUSES** is joined three times, as **WAREHOUSES1**, **WAREHOUSES2** and **WAREHOUSES3**:
+>
+> ```sql
+> :$.DATAPRIVOR.T.WAREHOUSES.1 = 1;
+> :$.DATAPRIVOR.T.WAREHOUSES.2 = 1;
+> :$.DATAPRIVOR.T.WAREHOUSES.3 = 1;
+> ```
+>
+> A record is displayed if the user is permitted to access it according to at least one of the data privilege conditions defined for any of the three joins.
+
+**Notes:**
+
+-   The variable applies only to the table or alias named in it. A table and each of its aliases must be flagged separately.
+-   Only the value 1 activates OR logic. With any other value, or if the variable is not defined, the conditions are combined with AND.
+-   All the tables flagged in a form share a single OR group. The group is combined with the form's remaining data privilege conditions using AND.
+-   `:$.NOTBLPRIV.T` takes precedence: a table excluded by it contributes no conditions, even if it is also flagged with `:$.DATAPRIVOR.T`.
+-   Tables that are outer-joined in the form's query are never restricted by data privileges.
+-   The full variable name, including the form name (`<FORM>.DATAPRIVOR.T.<TABLE>[.<join ID>]`), is limited to 50 characters. If it is longer, the form cannot be prepared and the error "Variable name too long" is displayed. As a rule, the combined length of the form name and the table name should not exceed 36 characters, or 34 characters when a join ID is specified.
+
 ### POST-FORM 
 
 POST-FORM triggers perform operations upon exiting the form (provided
