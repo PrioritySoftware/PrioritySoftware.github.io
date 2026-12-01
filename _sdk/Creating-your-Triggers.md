@@ -63,8 +63,8 @@ The following types of triggers may be created:
   | [PRE-DELETE](#PRE-DELETE )        |       Performs verification checks before a record is deleted from the database.
   | [POST-DELETE](#POST-DELETE )       |      Performs operations once a record is successfully deleted.
   | [PRE-FORM](#PRE-FORM )              |     Performs operations before a form is opened.
-  | [POST-FORM](#POST-FORM )            |     Performs operations when a form is exited, provided there were,insertions, updates or deletes in the form.
-  | [CHOOSE-FIELD](#CHOOSE-FIELD )      |     Creates a list of values from which the user can choose when filling in a,specific field (for short lists).
+  | [POST-FORM](#POST-FORM )            |     Performs operations when a form is exited, provided there were insertions, updates or deletes in the form.
+  | [CHOOSE-FIELD](#CHOOSE-FIELD )      |     Creates a list of values from which the user can choose when filling in a specific field (for short lists).
   | [SEARCH-FIELD](#SEARCH-FIELD )      |     Creates a list through which the user can search for the needed value of a given field (for long lists).
   | [SEARCH-ALL-FIELD](#SEARCH-ALL-FIELD ) |   Creates a list through which the user can search to find a value for a given field. Allows the user to search by multiple criteria simultaneously.
 
@@ -222,19 +222,17 @@ must be structured as follows: *Value, Description*.
 > ```
 >
 > This trigger will display form messages 100, 101 and 102. Message 100
-> (for example) is then defined as: P, \"Make\" item.
+> (for example) is then defined as: P, "Make" item.
 
 You can also create a Choose list from a set of queries. Results are
 then combined into a single list, creating a Union Choose. Alternately,
 you can define the SELECT statement so that once one of the queries
 succeeds, no subsequent queries are run. To do so, use the syntax:
-SELECT /\* AND STOP \*/ ...
+`SELECT /* AND STOP */ ...`
 
-> **Example:** Use a Union Choose in the **ORDERS** form to create a Choose list comprised of the customer's part list and the representative customer's part list. For an example of SELECT /\* AND STOP */, see the CHOOSE-FIELD trigger for the **PARTNAME** column in the **ORDERITEMS** form.
+> **Example:** Use a Union Choose in the **ORDERS** form to create a Choose list comprised of the customer's part list and the representative customer's part list. For an example of `SELECT /* AND STOP */`, see the CHOOSE-FIELD trigger for the **PARTNAME** column in the **ORDERITEMS** form.
 
-**Note:** The sort in a Union Choose is determined by the first column that is retrieved. That is, the sort defined for each query, as well as the order of the queries, is ignored. If you want to override this default, using instead the sequence of results retrieved from each query, add the following comment anywhere in the trigger (note the space after the first asterisk and before the second one):\
-<code>/* NO SORT */</code>\
-For an example of such usage, see the CHOOSE-FIELD trigger for the
+**Note:** The sort in a Union Choose is determined by the first column that is retrieved. That is, the sort defined for each query, as well as the order of the queries, is ignored. If you want to override this default, using instead the sequence of results retrieved from each query, add the following comment anywhere in the trigger (note the space after the first asterisk and before the second one): `/* NO SORT */`. For an example of such usage, see the CHOOSE-FIELD trigger for the
 **ACTNAME** column in the **ALINE** form.
 
 
@@ -349,7 +347,7 @@ of thousands of customers). There are two main types:
 You can also create a Multiple Search, that is, a trigger that allows
 the user to select more than one value from the Search list at a time
 (similar to MCHOOSE-FIELD). To do so, include the following comment in
-the trigger: /\* MULTI \*/.
+the trigger: `/* MULTI */`.
 
 **Notes:**
 
@@ -364,7 +362,7 @@ the trigger: /\* MULTI \*/.
 SEARCH-ALL-FIELD also creates a long search list. The critical
 difference between it and SEARCH-FIELD is that SEARCH-ALL-FIELD allows the user to search through multiple attributes at once. This is useful for fields where different users might want to search by different criteria.
 
-> **Example:** In the ORDERS form, when searching in Customer Name the SEARCH-DES-FIELD trigger only searches through customer names.However, searching using SEARCH-ALL-FIELD, you can search through both Customer Name and Customer Number simultaneously.
+> **Example:** In the ORDERS form, when searching in Customer Name the SEARCH-DES-FIELD trigger only searches through customer names. However, searching using SEARCH-ALL-FIELD, you can search through both Customer Name and Customer Number simultaneously.
 
 In Priority Web, the SEARCH-ALL-FIELD trigger has additional
 functionality, as the same search list can be shared across multiple columns in a form, determined by the columns mentioned in the INCLUDES comment at the start of the trigger.
@@ -381,7 +379,7 @@ parentheses (), periods (.), and number denoting order priority, must appear in 
 > EPARTDES.2
 > ```
 
-> **Inorrect Example:**
+> **Incorrect Example:**
 >
 > ```sql
 > :ORDERBY > ((.*)PDES(.*)).3, (^(?!.*EPARTDES)
@@ -413,24 +411,25 @@ example:
 
 -   to reset the value of a user-defined variable
 -   to generate a warning or error message concerning retrieved data
--   to retrieve and display all records when the user opens the form <code>
-    :KEYSTROKES = '\*{Exit}'; </code>
--   to refresh all retrieved records in a form following an Action <code> :ACTIVATEQUERY = 1; </code>
--   to deactivate data privileges in a form <code> :$.NOCLMNPRIV.T = 1; </code>
+-   to retrieve and display all records when the user opens the form: `:KEYSTROKES = '*{Exit}';`
+-   to refresh all retrieved records in a form following an Action: `:ACTIVATEQUERY = 1;`
+-   to deactivate data privileges in a form: `:$.NOCLMNPRIV.T = 1;`
 -   to deactivate data privileges for a specific table in a form: in a
     new PRE-FORM trigger for the form in question, define the
-    <code>:$.NOTBLPRIV.T </code> variable with the name of the desired table; if the
+    `:$.NOTBLPRIV.T` variable with the name of the desired table; if the
     table you want to exclude has a join ID, this should also be
     specified.
 
 > **Example:** In order to exclude the **AGENTS** table from data
 > privilege restrictions defined for the **ORDERS** form, add the
-> following line: \<syntaxhighlight lang=\"tsql\" enclose=\"pre>
+> following line:
+>
 > ```sql
 > :$.NOTBLPRIV.T = 'AGENTS'
 > ```
-
-> Or, if there is a join ID of 5: \
+>
+> Or, if there is a join ID of 5:
+>
 > ```sql
 > :$.NOTBLPRIV.T = 'AGENTS.5'
 > ```
