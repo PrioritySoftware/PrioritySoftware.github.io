@@ -180,6 +180,8 @@ EXECUTE WINHTML '-d', 'WWWSHOWORDER', '', '', '-v', :ORD, '-s',
 '-format', :HTMLFORMAT, '-o', :HTMLFILE;
 /* Word - docx */
 :WORDFORMAT = -3;
+:WORDFORMAT = ABS(:WORDFORMAT); /* word format should always
+be provided as a positive value */
 :WORDFILE = STRCAT(SYSPATH('TMP', 1), 'SOMEFILENAME.docx');
 EXECUTE WINHTML '-d', 'WWWSHOWORDER', '', '', '-v', :ORD, '-s', 
 '-format', :WORDFORMAT, '-wo', :WORDFILE;
